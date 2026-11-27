@@ -83,6 +83,8 @@ class ShaComputerTest extends TestCase
             [$md, "<script crossorigin=\"anonymous\">console.log('hello world!');</script>"],
             [$md, "<SCRIPT>console.log('hello world!');</SCRIPT>"],
             [$md, "<SCRIPT crossorigin=\"anonymous\">console.log('hello world!');</SCRIPT>"],
+            'line breaks normalized like a browser' => ['sha256-bj/v2gcgn8WKT0lFhAFhq8WhkFa84Ior76HfAKqOq4w=', "<script>\r\nconsole.log('hello world!');\r\n</script>"],
+            'script tag written inside the script' => ['sha256-Nrvy7cA/g3sjaQSWLTBK/EYlpZYl6orqEpoyv2+GiSo=', '<script>document.write("<!--<script>x</script>-->");</script>'],
         ];
     }
 
@@ -139,21 +141,21 @@ class ShaComputerTest extends TestCase
     {
         return [
             [' <script> </script> <script> </script> ', 'Invalid script, you should use a single <script> tag.'],
-            [' <script>', 'Invalid script, no <script> tag found.'],
+            [' <script>', 'Invalid script, a tag of the block is not closed.'],
             ['', 'Invalid script, you should use a single <script> tag.'],
-            [' <style></style', 'Invalid script, you should use a single <script> tag.'],
-            ['<script>alert(1)</script>trailing', 'Invalid script, no <script> tag found.'],
+            [' <style></style', 'Invalid script, a tag of the block is not closed.'],
+            ['<script>alert(1)</script>trailing', 'Invalid script, you should use a single <script> tag.'],
         ];
     }
 
     public static function provideInvalidStyleCode(): array
     {
         return [
-            [' <style> </style> <style> </style> ', 'Invalid script, you should use a single <style> tag.'],
-            [' <style>', 'Invalid script, no <style> tag found.'],
-            ['', 'Invalid script, you should use a single <style> tag.'],
-            [' <style></style', 'Invalid script, no <style> tag found.'],
-            ['<style>body {}</style>trailing', 'Invalid script, no <style> tag found.'],
+            [' <style> </style> <style> </style> ', 'Invalid style, you should use a single <style> tag.'],
+            [' <style>', 'Invalid style, a tag of the block is not closed.'],
+            ['', 'Invalid style, you should use a single <style> tag.'],
+            [' <style></style', 'Invalid style, a tag of the block is not closed.'],
+            ['<style>body {}</style>trailing', 'Invalid style, you should use a single <style> tag.'],
         ];
     }
 }
